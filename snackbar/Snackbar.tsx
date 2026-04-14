@@ -6,106 +6,95 @@ const SnackBar = ({
   message,
   announcements = [],
   closable = false,
-  variant = 'default',
+  variant = "default",
   classNames,
 }: SnackBarProps) => {
-  const [IsVisible, setIsVisible] = useState(true);
-  const [idx, setIdx] = useState(0);
+	const [isVisible, setIsVisible] = useState(true);
 
-  const [HasAnnouncements, setHasAnnouncements] = useState(
-    announcements.length > 0,
-  );
+	if (!isVisible) {
+		return null;
+	}
 
-  if (IsVisible === false || IsVisible === null) {
-    return null;
-  }
+	// Use the first announcement when provided; otherwise fall back to the base message props.
+	const activeAnnouncement: Announcement | undefined = announcements[0];
+	const overlineText = activeAnnouncement?.overline;
+	const messageText = activeAnnouncement?.message ?? message ?? "";
 
-  const activeAnnouncement: Announcement | undefined =
-    announcements.length > 0 ? announcements[idx] : undefined;
+	const handleClose = () => {
+		setIsVisible(false);
+	};
 
-  const getMessageText = () => {
-    if (activeAnnouncement && activeAnnouncement.message) {
-      return activeAnnouncement.message;
-    }
-    return message;
-  };
+	// Super large uses a dedicated layout with a header and a dismiss action.
+	if (variant === 'super_large') {
+		return (
+			<section
+				className={classNames.root}
+				data-id={id}
+				data-variant={variant}
+				role="status"
+				aria-live="polite"
+				aria-atomic="true"
+			>
+				<div className={classNames.container}>
+					<header className="mb-2">
+						<div className={classNames.overline}>
+							{overlineText ?? "Announcement"}
+						</div>
+					</header>
 
-  const CloseSnackBar = () => {
-    setIsVisible(false);
-  };
+					<div className={classNames.content}>
+						<div className={classNames.message}>{messageText}</div>
 
-  if (variant === 'super_large') {
-    return (
-      <section
-        className={classNames.root}
-        data-id={id}
-        data-variant={variant}
-      >
-        <div className={classNames.container}>
-          <header className="mb-2">
-            <div className={classNames.overline}>
-              {activeAnnouncement?.overline || 'Announcement'}
-            </div>
-          </header>
+						{closable && (
+							<div className="flex justify-end">
+								<button
+									type="button"
+									className={classNames.close}
+									onClick={handleClose}
+									aria-label="Dismiss notification"
+								>
+									Dismiss
+								</button>
+							</div>
+						)}
+					</div>
+				</div>
+			</section>
+		);
+	}
 
-          <div className="flex flex-col gap-4">
-            <div className={classNames.message}>
-              {activeAnnouncement?.message || message}
-            </div>
+	// Default, dark, light, and compact variants share the same layout.
+	return (
+		<section
+			className={classNames.root}
+			data-id={id}
+			data-variant={variant}
+			role="status"
+			aria-live="polite"
+			aria-atomic="true"
+		>
+			<div className={classNames.container}>
+				<div className={classNames.content}>
+					{overlineText && (
+						<div className={classNames.overline}>{overlineText}</div>
+					)}
 
-            <div className="flex justify-end">
-              {closable && (
-                <button
-                  className={classNames.close}
-                  onClick={() => CloseSnackBar()}
-                  aria-label="Close"
-                >
-                  Dismiss
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
+					<div className={classNames.message}>{messageText}</div>
+				</div>
 
-  /**
-   * Default variant
-   */
-  return (
-    <section
-      className={classNames.root}
-      data-id={id}
-      data-variant={variant}
-    >
-      <div className={classNames.container}>
-        <div className={classNames.content}>
-          {activeAnnouncement?.overline && (
-            <div className={classNames.overline}>
-              {activeAnnouncement.overline}
-            </div>
-          )}
-
-          <div className={classNames.message}>
-            {getMessageText()}
-          </div>
-        </div>
-
-        {closable && (
-          <button
-            className={classNames.close}
-            onClick={() => {
-              setIsVisible(false);
-            }}
-            aria-label="Close"
-          >
-            ✕
-          </button>
-        )}
-      </div>
-    </section>
-  );
+				{closable && (
+					<button
+						type="button"
+						className={classNames.close}
+						onClick={handleClose}
+						aria-label="Dismiss notification"
+					>
+						<span aria-hidden="true">✕</span>
+					</button>
+				)}
+			</div>
+		</section>
+	);
 };
 
 export default SnackBar;
